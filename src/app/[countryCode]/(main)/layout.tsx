@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 
-import { listCartOptions, retrieveCart } from "@lib/data/cart"
+import { listCartOptions, retrieveActiveCart } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
 import { StoreCartShippingOption } from "@medusajs/types"
 import CartMismatchBanner from "@modules/layout/components/cart-mismatch-banner"
@@ -22,7 +22,7 @@ async function CartFeatures() {
   // Fetch customer and cart in parallel
   const [customer, cart] = await Promise.all([
     retrieveCustomer(),
-    retrieveCart(),
+    retrieveActiveCart(),
   ])
 
   let shippingOptions: StoreCartShippingOption[] = []

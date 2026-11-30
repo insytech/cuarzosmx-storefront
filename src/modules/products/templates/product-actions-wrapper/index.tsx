@@ -1,4 +1,4 @@
-import { retrieveCart } from "@lib/data/cart"
+import { retrieveActiveCart } from "@lib/data/cart"
 import { listProducts } from "@lib/data/products"
 import { HttpTypes } from "@medusajs/types"
 import ProductActions from "@modules/products/components/product-actions"
@@ -19,7 +19,7 @@ export default async function ProductActionsWrapper({
       queryParams: { id: [id] },
       regionId: region.id,
     }).then(({ response }) => response.products[0]),
-    retrieveCart(),
+    retrieveActiveCart(),
   ])
 
   if (!product) {
