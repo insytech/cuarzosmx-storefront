@@ -1,5 +1,6 @@
 "use client"
 
+import { useStoreContact } from "@modules/store-info/store-info-context"
 import { Heading } from "@medusajs/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
@@ -49,6 +50,7 @@ function RelatedLink({ href, title, description, icon }: RelatedLinkProps) {
 }
 
 export default function TermsTemplate() {
+  const contact = useStoreContact()
     return (
         <div className="w-full">
             {/* Hero Section */}
@@ -442,10 +444,10 @@ export default function TermsTemplate() {
                                 <div>
                                     <p className="text-sm text-gray-600">E-mail</p>
                                     <a
-                                        href="mailto:mineralzac@hotmail.com"
+                                        href={`mailto:${contact.email}`}
                                         className="text-main-color font-medium hover:underline"
                                     >
-                                        mineralzac@hotmail.com
+                                        {contact.email}
                                     </a>
                                 </div>
                             </div>
@@ -463,12 +465,12 @@ export default function TermsTemplate() {
                                 <div>
                                     <p className="text-sm text-gray-600">WhatsApp</p>
                                     <a
-                                        href="https://wa.me/524921277919"
+                                        href={contact.mainWhatsapp}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="text-green-600 font-medium hover:underline"
                                     >
-                                        +52 492 127 7919
+                                        {contact.mainPhone}
                                     </a>
                                 </div>
                             </div>
@@ -546,10 +548,10 @@ export default function TermsTemplate() {
                             que Ud. realizó su pedido. Podrá solicitar copia de la versión
                             vigente de las Condiciones vía e-mail a la dirección:{" "}
                             <a
-                                href="mailto:mineralzac@hotmail.com"
+                                href={`mailto:${contact.email}`}
                                 className="text-main-color hover:underline"
                             >
-                                mineralzac@hotmail.com
+                                {contact.email}
                             </a>
                         </p>
                         <p className="mt-4">

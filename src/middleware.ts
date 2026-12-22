@@ -45,6 +45,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api|app|auth|admin|_next/static|_next/image|favicon\\.ico|manifest\\.json|robots\\.txt|sitemap\\.xml|images|assets|promo|categorias|signos|block|logo|og-image|wp-content|.*\\..*).*)",
+    "/((?!api|whatsapp$|app|auth|admin|_next/static|_next/image|favicon\\.ico|manifest\\.json|robots\\.txt|sitemap\\.xml|images|assets|promo|categorias|signos|block|logo|og-image|wp-content|.*\\..*).*)",
   ],
 }

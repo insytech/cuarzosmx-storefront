@@ -1,3 +1,5 @@
+import BankAccounts from "@modules/store-info/bank-accounts"
+import { usePaymentAccounts, useStoreContact } from "@modules/store-info/store-info-context"
 import { Radio as RadioGroupOption } from "@headlessui/react"
 import { Text, clx } from "@medusajs/ui"
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState, type JSX } from "react"
@@ -83,6 +85,8 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
   disabled = false,
   children,
 }) => {
+  const contact = useStoreContact()
+  const accounts = usePaymentAccounts()
   const isSelected = selectedPaymentOptionId === paymentProviderId
   const isTransfer = isManual(paymentProviderId)
 
@@ -119,23 +123,9 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
           <Text className="text-sm font-semibold text-blue-800 mb-2">
             Instrucciones para transferencia bancaria
           </Text>
-          <div className="space-y-2 text-sm text-blue-700">
-            <p><strong>Banco:</strong> Banamex</p>
-            <p><strong>Nombre:</strong> Mario Alberto Trujillo Dueñas</p>
-            <p><strong>CLABE:</strong> 002930701038297964</p>
-            <p><strong>Cuenta:</strong> 70103829796</p>
-          </div>
-          <div className="mt-3 pt-3 border-t border-blue-200">
-            <Text className="text-sm font-semibold text-blue-800 mb-2">
-              Para depósito en Oxxo
-            </Text>
-            <div className="space-y-2 text-sm text-blue-700">
-              <p><strong>Banco:</strong> Banorte</p>
-              <p><strong>Número de Tarjeta:</strong> 4189 1400 9976 5082</p>
-            </div>
-          </div>
+          <BankAccounts accounts={accounts} receiptsPhone={contact.receipts_phone} />
           <Text className="text-xs text-blue-600 mt-3">
-            Una vez realizada la transferencia, envía tu comprobante a <strong>mineralzac@hotmail.com</strong> o enviar al número <strong>+52 492 127 7919</strong> con tu número de pedido.
+            Una vez realizada la transferencia, envía tu comprobante a <strong>{contact.email}</strong> o enviar al número <strong>{contact.receipts_phone}</strong> con tu número de pedido.
           </Text>
         </div>
       )}

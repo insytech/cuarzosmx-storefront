@@ -1,5 +1,6 @@
 "use client"
 
+import { useStoreContact } from "@modules/store-info/store-info-context"
 import { Heading } from "@medusajs/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CookieSettingsButton from "@modules/common/components/cookie-settings-button"
@@ -55,6 +56,7 @@ function CookieRow({ name, provider, purpose, duration, type }: CookieRowProps) 
 }
 
 export default function CookiesPolicyTemplate() {
+  const contact = useStoreContact()
     return (
         <div className="w-full">
             {/* Hero Section */}
@@ -323,14 +325,14 @@ export default function CookiesPolicyTemplate() {
                         <ul className="list-disc pl-6 space-y-2 mt-3">
                             <li>
                                 Correo electrónico:{" "}
-                                <a href="mailto:mineralzac@hotmail.com" className="text-main-color hover:underline">
-                                    mineralzac@hotmail.com
+                                <a href={`mailto:${contact.email}`} className="text-main-color hover:underline">
+                                    {contact.email}
                                 </a>
                             </li>
                             <li>
                                 WhatsApp:{" "}
-                                <a href="https://wa.me/524921277919" className="text-main-color hover:underline">
-                                    +52 492 127 7919
+                                <a href={contact.mainWhatsapp} className="text-main-color hover:underline">
+                                    {contact.mainPhone}
                                 </a>
                             </li>
                         </ul>

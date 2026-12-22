@@ -1,5 +1,7 @@
 'use client'
 
+import { useStoreContact } from "@modules/store-info/store-info-context"
+import { hoursText, whatsappLink, type StoreContact } from "@lib/util/store-info"
 import { useState } from "react"
 import { Heading } from "@medusajs/ui"
 import {
@@ -16,7 +18,7 @@ type FAQItem = {
     answer: string | React.ReactNode
 }
 
-const faqItems: FAQItem[] = [
+const buildFaqItems = (contact: StoreContact): FAQItem[] => [
     {
         question: "¿Cómo puedo hacer un pedido?",
         answer: "Los pedidos pueden ser realizados directo por la página web o por WhatsApp."
@@ -27,12 +29,11 @@ const faqItems: FAQItem[] = [
             <>
                 Para hacer tu pedido por WhatsApp escríbenos en alguno de estos números:
                 <ul className="list-disc pl-6 mt-2 space-y-1">
-                    <li><a href="https://wa.me/524921277919" className="text-main-color hover:underline">+52 492 127 7919</a></li>
-                    <li><a href="https://wa.me/524921054682" className="text-main-color hover:underline">+52 492 105 4682</a></li>
-                    <li><a href="https://wa.me/524922466698" className="text-main-color hover:underline">+52 492 246 6698</a></li>
-                    <li><a href="https://wa.me/524921294044" className="text-main-color hover:underline">+52 492 129 4044</a></li>
+                    {contact.phones.map((phone) => (
+                        <li key={phone.number}><a href={whatsappLink(phone.number)} className="text-main-color hover:underline">{phone.number}</a></li>
+                    ))}
                 </ul>
-                <p className="mt-2">Uno de nuestros agentes te contactará así que posible. Nuestra atención es de <strong>lunes a sábado de 10am a 6pm</strong> y <strong>domingo de 10am a 3pm</strong>.</p>
+                <p className="mt-2">Uno de nuestros agentes te contactará así que posible. Nuestro horario de atención: <strong>{hoursText(contact.hours)}</strong>.</p>
             </>
         )
     },
@@ -78,7 +79,7 @@ const faqItems: FAQItem[] = [
             <>
                 Para devolver y cambiar un pedido el cliente necesitará realizar el siguiente procedimiento:
                 <ol className="list-decimal pl-6 mt-2 space-y-2">
-                    <li>Enviar un correo a <a href="mailto:mineralzac@hotmail.com" className="text-main-color hover:underline">mineralzac@hotmail.com</a> explicando las razones de la devolución o cambio.</li>
+                    <li>Enviar un correo a <a href={`mailto:${contact.email}`} className="text-main-color hover:underline">{contact.email}</a> explicando las razones de la devolución o cambio.</li>
                     <li>En caso de productos dañados, enviar fotos de los mismos.</li>
                     <li>Una copia de su e-mail de confirmación de pedido indicando su número de pedido.</li>
                 </ol>
@@ -127,6 +128,8 @@ export default function FAQTemplate({
 }: {
     promotionState?: StorePromotionState
 }) {
+  const contact = useStoreContact()
+    const faqItems = buildFaqItems(contact)
     const [openIndex, setOpenIndex] = useState<number | null>(0)
     const shippingNote = getShippingFaqNote(promotionState)
     const items = faqItems.map((item) => {
@@ -193,7 +196,7 @@ export default function FAQTemplate({
                         </p>
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">
                             <a
-                                href="https://wa.me/524921277919"
+                                href={contact.mainWhatsapp}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-full font-medium transition-colors duration-200"

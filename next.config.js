@@ -141,16 +141,6 @@ const nextConfig = {
 
     return rewrites
   },
-  // Redirects para links externos (mejora deliverability de emails)
-  async redirects() {
-    return [
-      {
-        source: "/whatsapp",
-        destination: "https://wa.me/524921277919",
-        permanent: true,
-      },
-    ]
-  },
   // Security headers
   async headers() {
     return [

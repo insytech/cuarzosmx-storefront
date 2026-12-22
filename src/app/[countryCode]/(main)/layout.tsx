@@ -2,6 +2,8 @@ import { Suspense } from "react"
 
 import { listCartOptions, retrieveActiveCart } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
+import { getStoreContact } from "@lib/data/store-info"
+import { StoreInfoProvider } from "@modules/store-info/store-info-context"
 import { StoreCartShippingOption } from "@medusajs/types"
 import CartMismatchBanner from "@modules/layout/components/cart-mismatch-banner"
 import Footer from "@modules/layout/templates/footer"
@@ -65,9 +67,11 @@ function NavFallback() {
   )
 }
 
-export default function PageLayout(props: { children: React.ReactNode }) {
+export default async function PageLayout(props: { children: React.ReactNode }) {
+  const contact = await getStoreContact()
+
   return (
-    <>
+    <StoreInfoProvider contact={contact}>
       <Suspense fallback={<NavFallback />}>
         <Nav />
       </Suspense>
@@ -76,6 +80,6 @@ export default function PageLayout(props: { children: React.ReactNode }) {
       </Suspense>
       {props.children}
       <Footer />
-    </>
+    </StoreInfoProvider>
   )
 }
