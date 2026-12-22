@@ -948,35 +948,13 @@ export function getShippingFaqNote(state: StorePromotionState): string | null {
   return `${range}, con ${promotion.name}, el envío es gratis en compras desde ${formatTierAmount(freeTier.min_amount)} (subtotal de productos), en cualquier opción de envío.`
 }
 
-/** Paragraphs of the bulk FAQ answer for the current state (plain text). */
-export function getBulkFaqParagraphs(state: StorePromotionState): string[] {
-  const { bulk, promotion } = state
-
-  if (promotion) {
-    const range = formatPromotionDateRange(promotion.starts_at, promotion.ends_at)
-    const bulkNote = bulk.enabled
-      ? `Durante esas fechas no aplica el descuento de ${bulk.threshold} piezas; regresa el ${formatDayAfter(promotion.ends_at)}.`
-      : "Durante esas fechas no aplica el descuento por mayoreo."
-    // The "by kilo" exclusion is about the percentage; free shipping has none.
-    const kiloNote = hasPercentageTier(promotion.tiers)
-      ? " No aplica a productos por kilo."
-      : ""
-    return [
-      `${range} tenemos ${promotion.name}: ${formatTierList(promotion.tiers)} en tu compra.`,
-      `${bulkNote}${kiloNote}`,
-    ]
-  }
-
-  if (bulk.enabled) {
-    return [
-      `Por mayoreo manejamos un descuento de ${bulk.percentage}% a partir de ${bulk.threshold} piezas. Pueden ser de productos diferentes.`,
-      "El descuento no aplica a productos por kilo ni a productos que ya cuenten con un descuento o promoción activa.",
-      `El descuento para los pedidos realizados por la página web entrará automáticamente cuando seleccione ${bulk.threshold} piezas o más. En el carrito podrá ver a qué productos se les aplicó el descuento.`,
-    ]
-  }
-
-  return [
-    "Por el momento no tenemos un descuento automático por mayoreo en la tienda en línea.",
-    "Escríbenos por WhatsApp y con gusto te ayudamos con tu pedido de mayoreo.",
-  ]
-}
+/**
+ * Bulk FAQ answer, exact text requested by the store. Bulk orders are handled
+ * by WhatsApp, so it does not depend on the promotion or bulk discount state.
+ */
+export const BULK_FAQ_PARAGRAPHS = [
+  "Por mayoreo manejamos un descuento de 20% a partir de 12 piezas.",
+  "Pueden ser del mismo producto o productos diferentes.",
+  "Salvo algunas piezas seleccionadas.",
+  "El descuento solo es válido para pedidos por WhatsApp y no aplica envío gratis.",
+]

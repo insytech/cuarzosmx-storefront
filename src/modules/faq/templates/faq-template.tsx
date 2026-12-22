@@ -3,9 +3,9 @@
 import { useState } from "react"
 import { Heading } from "@medusajs/ui"
 import {
+    BULK_FAQ_PARAGRAPHS,
     BULK_FAQ_QUESTION,
     FALLBACK_PROMOTION_STATE,
-    getBulkFaqParagraphs,
     getShippingFaqNote,
     SHIPPING_FAQ_QUESTION,
     type StorePromotionState,
@@ -37,9 +37,14 @@ const faqItems: FAQItem[] = [
         )
     },
     {
-        // Respuesta dinámica: ver getBulkAnswer (S13)
         question: BULK_FAQ_QUESTION,
-        answer: null
+        answer: (
+            <>
+                {BULK_FAQ_PARAGRAPHS.map((text) => (
+                    <p key={text} className="mt-2 first:mt-0">{text}</p>
+                ))}
+            </>
+        )
     },
     {
         question: SHIPPING_FAQ_QUESTION,
@@ -117,29 +122,6 @@ function FAQAccordion({ item, isOpen, onToggle }: { item: FAQItem; isOpen: boole
     )
 }
 
-/** Mayoreo answer for the current state: promotion in force, bulk on or off. */
-function getBulkAnswer(state: StorePromotionState): React.ReactNode {
-    const { bulk, promotion } = state
-    if (!promotion && bulk.enabled) {
-        return (
-            <>
-                Por mayoreo manejamos un descuento de <strong>{bulk.percentage}% a partir de {bulk.threshold} piezas</strong>. Pueden ser de productos diferentes.
-                <p className="mt-2">El descuento <strong>no aplica</strong> a productos por kilo ni a productos que ya cuenten con un descuento o promoción activa.</p>
-                <p className="mt-2">El descuento para los pedidos realizados por la página web entrará automáticamente cuando seleccione {bulk.threshold} piezas o más. En el carrito podrá ver a qué productos se les aplicó el descuento.</p>
-            </>
-        )
-    }
-    const [first, ...rest] = getBulkFaqParagraphs(state)
-    return (
-        <>
-            {first}
-            {rest.map((text) => (
-                <p key={text} className="mt-2">{text}</p>
-            ))}
-        </>
-    )
-}
-
 export default function FAQTemplate({
     promotionState = FALLBACK_PROMOTION_STATE,
 }: {
@@ -148,9 +130,6 @@ export default function FAQTemplate({
     const [openIndex, setOpenIndex] = useState<number | null>(0)
     const shippingNote = getShippingFaqNote(promotionState)
     const items = faqItems.map((item) => {
-        if (item.question === BULK_FAQ_QUESTION) {
-            return { ...item, answer: getBulkAnswer(promotionState) }
-        }
         // Envío gratis de la promoción vigente (S3): se agrega a la respuesta
         if (item.question === SHIPPING_FAQ_QUESTION && shippingNote) {
             return {

@@ -3,8 +3,8 @@ import FAQTemplate from "@modules/faq/templates/faq-template"
 import FAQSchema from "@modules/common/components/faq-schema"
 import { getActiveStorePromotion } from "@lib/data/store-promotions"
 import {
+    BULK_FAQ_PARAGRAPHS,
     BULK_FAQ_QUESTION,
-    getBulkFaqParagraphs,
     getShippingFaqNote,
     SHIPPING_FAQ_QUESTION,
 } from "@lib/util/store-promotion"
@@ -24,8 +24,8 @@ const faqSchemaItems = [
         answer: "Para hacer tu pedido por WhatsApp escríbenos en alguno de estos números: +52 492 127 7919, +52 492 105 4682, +52 492 246 6698, +52 492 129 4044. Nuestra atención es de lunes a sábado de 10am a 6pm y domingo de 10am a 3pm.",
     },
     {
-        question: "¿Tienen descuentos por mayoreo?",
-        answer: "Por mayoreo manejamos un descuento de 20% a partir de 12 piezas. Pueden ser de productos diferentes. El descuento no aplica a productos por kilo ni a productos que ya cuenten con un descuento o promoción activa.",
+        question: BULK_FAQ_QUESTION,
+        answer: BULK_FAQ_PARAGRAPHS.join(" "),
     },
     {
         question: SHIPPING_FAQ_QUESTION,
@@ -55,15 +55,8 @@ const faqSchemaItems = [
 
 export default async function FAQPage() {
     const promotionState = await getActiveStorePromotion()
-    // La respuesta de mayoreo refleja el estado actual (promoción o bulk, S13)
     const shippingNote = getShippingFaqNote(promotionState)
     const schemaItems = faqSchemaItems.map((item) => {
-        if (
-            item.question === BULK_FAQ_QUESTION &&
-            (promotionState.promotion || !promotionState.bulk.enabled)
-        ) {
-            return { ...item, answer: getBulkFaqParagraphs(promotionState).join(" ") }
-        }
         if (item.question === SHIPPING_FAQ_QUESTION && shippingNote) {
             return { ...item, answer: `${item.answer} ${shippingNote}` }
         }
