@@ -28,17 +28,16 @@ const PICKUP_OPTION_OFF = "__PICKUP_OFF"
  * `/store/shipping-options` maps `amount: price?.calculated_amount`
  * (core-flows list-shipping-options-for-cart.js), so an option whose price set
  * has no price matching the cart's pricing context comes back with
- * `amount === undefined`. Passing that straight to Intl.NumberFormat is what
- * produced "MX$NaN" for the "Recoger en tienda" pickup option.
+ * `amount === undefined`. `listCartShippingMethods` hides those options,
+ * because the backend rejects them, so an unknown price is never "Gratis".
  *
  * - a real price  -> formatted amount
- * - 0, or a pickup option with no price configured -> "Gratis"
+ * - 0 -> "Gratis"
  * - anything else (genuinely unknown) -> "—"
  */
 const formatShippingAmount = (
   amount: number | null | undefined,
-  currency_code: string,
-  { freeWhenUnknown = false }: { freeWhenUnknown?: boolean } = {}
+  currency_code: string
 ): string => {
   if (typeof amount === "number" && Number.isFinite(amount) && amount > 0) {
     return convertToLocale({ amount, currency_code })
@@ -48,9 +47,7 @@ const formatShippingAmount = (
     return "Gratis"
   }
 
-  // amount is null/undefined/NaN: pickup has no shipping cost by definition,
-  // for a delivery option we don't know the price yet.
-  return freeWhenUnknown ? "Gratis" : "—"
+  return "—"
 }
 
 /**
@@ -239,7 +236,11 @@ const Shipping: React.FC<ShippingProps> = ({
       .catch((err) => {
         setShippingMethodId(currentId)
 
-        setError(err.message)
+        // In production the server action's message arrives redacted and in English.
+        console.error("[shipping] could not set the shipping method", err)
+        setError(
+          "No se pudo elegir esta opción de envío. Intenta de nuevo o elige otra."
+        )
       })
       .finally(() => {
         setIsLoading(false)
@@ -251,9 +252,6 @@ const Shipping: React.FC<ShippingProps> = ({
   }, [isOpen])
 
   const selectedMethod = cart.shipping_methods?.at(-1)
-  const selectedIsPickup = _pickupMethods?.some(
-    (m) => m.id === selectedMethod?.shipping_option_id
-  )
   // `amount` is the price before adjustments: the promotion's free shipping
   // lives in the method's adjustments (S14). With a shipping coupon the
   // promotion only covers the rest, so both adjustments are added up.
@@ -509,8 +507,7 @@ const Shipping: React.FC<ShippingProps> = ({
                           <span className="justify-self-end text-gray-600 font-medium">
                             {formatShippingAmount(
                               option.amount,
-                              cart?.currency_code,
-                              { freeWhenUnknown: true }
+                              cart?.currency_code
                             )}
                           </span>
                         </Radio>
@@ -554,8 +551,7 @@ const Shipping: React.FC<ShippingProps> = ({
                       ? "Gratis"
                       : formatShippingAmount(
                           selectedMethod?.amount,
-                          cart?.currency_code,
-                          { freeWhenUnknown: !!selectedIsPickup }
+                          cart?.currency_code
                         )}
                   </Text>
                   {/* Mostrar info del proveedor si está disponible */}
