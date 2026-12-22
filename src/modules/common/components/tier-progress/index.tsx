@@ -1,6 +1,5 @@
 import { convertToLocale } from "@lib/util/money"
 import {
-  formatPromotionBenefits,
   formatTierAmount,
   formatTierBenefit,
   formatTierBenefitShort,
@@ -8,6 +7,8 @@ import {
   accumulateTiers,
   getAmountMissing,
   getCurrentTier,
+  getCartReachedMessage,
+  getCartTitle,
   getEligibleSubtotal,
   getMaxPercentage,
   getNextTier,
@@ -41,7 +42,7 @@ const TierProgress = ({
   variant = "card",
 }: TierProgressProps) => {
   const { tiers, name } = promotion
-  const subtotal = getEligibleSubtotal(items)
+  const subtotal = getEligibleSubtotal(items, promotion)
   const current = getCurrentTier(tiers, subtotal)
   const next = getNextTier(tiers, subtotal)
   const missing = getAmountMissing(tiers, subtotal)
@@ -100,10 +101,12 @@ const TierProgress = ({
                 !
               </>
             ) : (
-              <>
-                ¡Ya tienes <b className="text-main-color-dark">envío gratis</b>{" "}
-                con {name}!
-              </>
+              promotion.cart_reached_message ?? (
+                <>
+                  ¡Ya tienes <b className="text-main-color-dark">envío gratis</b>{" "}
+                  con {name}!
+                </>
+              )
             )
           )}
         </p>
@@ -165,7 +168,7 @@ const TierProgress = ({
           ? "¡Tienes el descuento máximo y envío gratis!"
           : "¡Tienes el descuento máximo!"
         : "¡Tienes envío gratis!"
-    : `${name}: ${formatPromotionBenefits(promotion)}`
+    : getCartTitle(promotion)
   const badge = current
     ? currentHasPct
       ? `−${current.percentage}%${current.free_shipping ? " + envío gratis" : ""}`
@@ -192,14 +195,15 @@ const TierProgress = ({
               ? " en cualquier opción de envío."
               : " en toda tu compra."}
           </>
-        ) : currentHasPct ? (
+        ) : currentHasPct &&
+          !(current?.free_shipping && promotion.cart_reached_message) ? (
           <>
             Tu compra tiene {current?.percentage ?? maxPct}%
             {current?.free_shipping ? " y envío gratis" : ""}, el descuento
             más alto de {name}.
           </>
         ) : (
-          <>Tu envío es gratis con {name}, en cualquier opción de envío.</>
+          getCartReachedMessage(promotion)
         )}
       </p>
       <div
