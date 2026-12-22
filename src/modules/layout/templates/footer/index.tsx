@@ -1,4 +1,6 @@
 'use client'
+
+import { useStoreContact } from "@modules/store-info/store-info-context"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { useEffect, useState } from "react"
 import clx from "clsx"
@@ -10,6 +12,7 @@ type Collection = {
 }
 
 export default function Footer() {
+  const contact = useStoreContact()
   const [collections, setCollections] = useState<Collection[]>([])
   const [openSection, setOpenSection] = useState<string | null>(null)
 
@@ -86,7 +89,7 @@ export default function Footer() {
                   </div>
                 </a>
                 <a
-                  href="https://wa.me/524921277919"
+                  href={contact.mainWhatsapp}
                   target="_blank"
                   rel="noreferrer noopener"
                   aria-label="Contáctanos por WhatsApp"
@@ -373,13 +376,13 @@ export default function Footer() {
                 </button>
                 <div className={clx(
                   "overflow-hidden transition-all duration-300 lg:overflow-visible lg:max-h-none lg:mt-4",
-                  openSection === 'contacto' ? "max-h-60 mt-3" : "max-h-0 lg:max-h-none"
+                  openSection === 'contacto' ? "max-h-96 mt-3" : "max-h-0 lg:max-h-none"
                 )}>
                   <ul className="space-y-3 lg:space-y-4 text-sm text-main-color-dark/70">
                     {/* WhatsApp */}
                     <li>
                       <a
-                        href="https://wa.me/524921277919"
+                        href={contact.mainWhatsapp}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="hover:text-main-color-dark transition-colors duration-200 flex items-center gap-3"
@@ -390,7 +393,7 @@ export default function Footer() {
                           </svg>
                         </div>
                         <div>
-                          <span className="block text-main-color-dark font-medium">+52 492 127 7919</span>
+                          <span className="block text-main-color-dark font-medium">{contact.mainPhone}</span>
                           <span className="text-xs text-main-color-dark/60">WhatsApp</span>
                         </div>
                       </a>
@@ -398,7 +401,7 @@ export default function Footer() {
                     {/* Email */}
                     <li>
                       <a
-                        href="mailto:mineralzac@hotmail.com"
+                        href={`mailto:${contact.email}`}
                         className="hover:text-main-color-dark transition-colors duration-200 flex items-center gap-3"
                       >
                         <div className="w-8 h-8 rounded-full bg-main-color/10 flex items-center justify-center flex-shrink-0">
@@ -407,7 +410,7 @@ export default function Footer() {
                           </svg>
                         </div>
                         <div>
-                          <span className="block text-main-color-dark font-medium">mineralzac@hotmail.com</span>
+                          <span className="block text-main-color-dark font-medium">{contact.email}</span>
                           <span className="text-xs text-main-color-dark/60">Correo electrónico</span>
                         </div>
                       </a>
@@ -421,7 +424,9 @@ export default function Footer() {
                         </svg>
                       </div>
                       <div>
-                        <span className="block text-main-color-dark font-medium">Lun - Vie: 9:00 - 18:00</span>
+                        {contact.hours.map((row, index) => (
+                          <span key={index} className="block text-main-color-dark font-medium">{row.days}: {row.time}</span>
+                        ))}
                         <span className="text-xs text-main-color-dark/60">Horario de atención</span>
                       </div>
                     </li>

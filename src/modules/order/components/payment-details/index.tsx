@@ -6,6 +6,8 @@ import {
   isMercadoPago,
   paymentInfoMap,
 } from "@lib/constants"
+import { getPaymentAccounts, getStoreContact } from "@lib/data/store-info"
+import BankAccounts from "@modules/store-info/bank-accounts"
 import Divider from "@modules/common/components/divider"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
@@ -14,8 +16,12 @@ type PaymentDetailsProps = {
   order: HttpTypes.StoreOrder
 }
 
-const PaymentDetails = ({ order }: PaymentDetailsProps) => {
+const PaymentDetails = async ({ order }: PaymentDetailsProps) => {
   const payment = order.payment_collections?.[0].payments?.[0]
+  const [contact, accounts] = await Promise.all([
+    getStoreContact(),
+    payment && isManual(payment.provider_id) ? getPaymentAccounts() : null,
+  ])
 
   // Los dos flujos de Mercado Pago comparten `provider_id`
   // (`pp_mercadopago_mercadopago`): el formulario de tarjeta del sitio y el
@@ -82,21 +88,7 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
                 <Text className="text-sm font-semibold text-blue-800 mb-2">
                   Información para realizar la transferencia
                 </Text>
-                <div className="space-y-2 text-sm text-blue-700">
-                  <p><strong>Banco:</strong> Banamex</p>
-                  <p><strong>Nombre:</strong> Mario Alberto Trujillo Dueñas</p>
-                  <p><strong>CLABE:</strong> 002930701038297964</p>
-                  <p><strong>Cuenta:</strong> 70103829796</p>
-                </div>
-                <div className="mt-3 pt-3 border-t border-blue-200">
-                  <Text className="text-sm font-semibold text-blue-800 mb-2">
-                    Para depósito en Oxxo
-                  </Text>
-                  <div className="space-y-2 text-sm text-blue-700">
-                    <p><strong>Banco:</strong> Banorte</p>
-                    <p><strong>Número de Tarjeta:</strong> 4189 1400 9976 5082</p>
-                  </div>
-                </div>
+                <BankAccounts accounts={accounts} receiptsPhone={contact.receipts_phone} />
                 <Text className="text-xs text-blue-600 mt-3">
                   Una vez realizada la transferencia, envía tu comprobante con el número de pedido.
                 </Text>

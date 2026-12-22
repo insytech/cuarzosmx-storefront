@@ -2,6 +2,8 @@ import { Metadata } from "next"
 import FAQTemplate from "@modules/faq/templates/faq-template"
 import FAQSchema from "@modules/common/components/faq-schema"
 import { getActiveStorePromotion } from "@lib/data/store-promotions"
+import { getStoreContact } from "@lib/data/store-info"
+import { hoursText, type StoreContact } from "@lib/util/store-info"
 import {
     BULK_FAQ_PARAGRAPHS,
     BULK_FAQ_QUESTION,
@@ -14,14 +16,14 @@ export const metadata: Metadata = {
     description: "Encuentra respuestas a las preguntas más comunes sobre pedidos, envíos, mayoreo y devoluciones en CuarzosMX.",
 }
 
-const faqSchemaItems = [
+const buildSchemaItems = (contact: StoreContact) => [
     {
         question: "¿Cómo puedo hacer un pedido?",
         answer: "Los pedidos pueden ser realizados directo por la página web o por WhatsApp.",
     },
     {
         question: "¿Cómo hacer pedidos por WhatsApp?",
-        answer: "Para hacer tu pedido por WhatsApp escríbenos en alguno de estos números: +52 492 127 7919, +52 492 105 4682, +52 492 246 6698, +52 492 129 4044. Nuestra atención es de lunes a sábado de 10am a 6pm y domingo de 10am a 3pm.",
+        answer: `Para hacer tu pedido por WhatsApp escríbenos en alguno de estos números: ${contact.phones.map((p) => p.number).join(", ")}. Nuestro horario de atención: ${hoursText(contact.hours)}.`,
     },
     {
         question: BULK_FAQ_QUESTION,
@@ -45,7 +47,7 @@ const faqSchemaItems = [
     },
     {
         question: "¿Cuál es el proceso para hacer una devolución?",
-        answer: "Enviar un correo a mineralzac@hotmail.com explicando las razones de la devolución o cambio. En caso de productos dañados, enviar fotos. Incluir una copia de su e-mail de confirmación con su número de pedido.",
+        answer: `Enviar un correo a ${contact.email} explicando las razones de la devolución o cambio. En caso de productos dañados, enviar fotos. Incluir una copia de su e-mail de confirmación con su número de pedido.`,
     },
     {
         question: "¿Cuentan con catálogos de productos?",
@@ -54,9 +56,12 @@ const faqSchemaItems = [
 ]
 
 export default async function FAQPage() {
-    const promotionState = await getActiveStorePromotion()
+    const [promotionState, contact] = await Promise.all([
+        getActiveStorePromotion(),
+        getStoreContact(),
+    ])
     const shippingNote = getShippingFaqNote(promotionState)
-    const schemaItems = faqSchemaItems.map((item) => {
+    const schemaItems = buildSchemaItems(contact).map((item) => {
         if (item.question === SHIPPING_FAQ_QUESTION && shippingNote) {
             return { ...item, answer: `${item.answer} ${shippingNote}` }
         }

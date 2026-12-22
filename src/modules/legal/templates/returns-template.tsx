@@ -1,5 +1,6 @@
 "use client"
 
+import { useStoreContact } from "@modules/store-info/store-info-context"
 import { Heading } from "@medusajs/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
@@ -23,6 +24,7 @@ function Section({ title, children }: SectionProps) {
 }
 
 export default function ReturnsTemplate() {
+  const contact = useStoreContact()
     return (
         <div className="w-full">
             {/* Hero Section */}
@@ -187,7 +189,7 @@ export default function ReturnsTemplate() {
                                 <div>
                                     <h4 className="font-semibold text-gray-800">Contáctanos</h4>
                                     <p className="text-gray-600">
-                                        Envía un correo a <a href="mailto:mineralzac@hotmail.com" className="text-main-color hover:underline font-medium">mineralzac@hotmail.com</a> explicando las razones del cambio o devolución.
+                                        Envía un correo a <a href={`mailto:${contact.email}`} className="text-main-color hover:underline font-medium">{contact.email}</a> explicando las razones del cambio o devolución.
                                     </p>
                                 </div>
                             </div>
@@ -276,11 +278,8 @@ export default function ReturnsTemplate() {
                                 </div>
                                 <div>
                                     <p className="font-semibold text-gray-800 mb-1">Mario Alberto Trujillo Dueñas</p>
-                                    <p className="text-gray-700">
-                                        Calle Genaro Codina 764<br />
-                                        Col. Centro<br />
-                                        C.P. 98000<br />
-                                        Zacatecas, Zacatecas
+                                    <p className="text-gray-700 whitespace-pre-line">
+                                        {contact.shop.address}
                                     </p>
                                 </div>
                             </div>
@@ -296,7 +295,7 @@ export default function ReturnsTemplate() {
                         </p>
                         <div className="flex flex-wrap gap-4 mt-4">
                             <a
-                                href="https://wa.me/524921277919"
+                                href={contact.mainWhatsapp}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-2 bg-green-500 text-white px-6 py-3 rounded-full hover:bg-green-600 transition-colors"
@@ -307,7 +306,7 @@ export default function ReturnsTemplate() {
                                 WhatsApp
                             </a>
                             <a
-                                href="mailto:mineralzac@hotmail.com"
+                                href={`mailto:${contact.email}`}
                                 className="inline-flex items-center gap-2 bg-main-color text-white px-6 py-3 rounded-full hover:bg-main-color-dark transition-colors"
                             >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">

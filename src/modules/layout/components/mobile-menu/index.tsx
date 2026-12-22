@@ -1,5 +1,6 @@
 "use client"
 
+import { useStoreContact } from "@modules/store-info/store-info-context"
 import { Dialog, Transition } from "@headlessui/react"
 import { Fragment, useState, useEffect } from "react"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -45,6 +46,7 @@ async function fetchCategories(): Promise<CategoryItem[]> {
 }
 
 export default function MobileMenu({ regions }: MobileMenuProps) {
+  const contact = useStoreContact()
     const [isOpen, setIsOpen] = useState(false)
     const [expandedCategory, setExpandedCategory] = useState<string | null>(null)
     const [showCategories, setShowCategories] = useState(false)
@@ -304,7 +306,7 @@ export default function MobileMenu({ regions }: MobileMenuProps) {
                             <div className="p-4 border-t border-gray-100 bg-gray-50">
                                 <div className="flex items-center justify-center gap-4">
                                     <a
-                                        href="https://wa.me/524921277919"
+                                        href={contact.mainWhatsapp}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-full text-sm font-medium hover:bg-green-600 transition-colors"

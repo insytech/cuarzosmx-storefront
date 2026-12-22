@@ -1,5 +1,6 @@
 "use client"
 
+import { useStoreContact } from "@modules/store-info/store-info-context"
 import { addToCart } from "@lib/data/cart"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { HttpTypes } from "@medusajs/types"
@@ -45,6 +46,7 @@ export default function ProductActions({
   cart,
   onVariantChange,
 }: ProductActionsProps) {
+  const contact = useStoreContact()
   const [options, setOptions] = useState<Record<string, string | undefined>>({})
   const [isAdding, setIsAdding] = useState(false)
   const [quantity, setQuantity] = useState(1)
@@ -513,7 +515,7 @@ export default function ProductActions({
 
         {/* WhatsApp Button */}
         <a
-          href={`https://wa.me/524921277919?text=Hola! Me interesa el producto: ${product.title}`}
+          href={`${contact.mainWhatsapp}?text=Hola! Me interesa el producto: ${product.title}`}
           target="_blank"
           rel="noopener noreferrer"
           className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2"

@@ -1,6 +1,10 @@
+"use client"
+
+import { useStoreContact } from "@modules/store-info/store-info-context"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 const EmptyCartMessage = () => {
+  const contact = useStoreContact()
   return (
     <div className="flex flex-col items-center justify-center py-16 sm:py-24 px-4" data-testid="empty-cart-message">
       {/* Empty Cart Illustration */}
@@ -45,7 +49,7 @@ const EmptyCartMessage = () => {
       <div className="mt-12 text-center">
         <p className="text-sm text-gray-400 mb-4">¿Necesitas ayuda?</p>
         <a
-          href="https://wa.me/524921277919?text=Hola! Necesito ayuda para encontrar un cuarzo"
+          href={`${contact.mainWhatsapp}?text=Hola! Necesito ayuda para encontrar un cuarzo`}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 text-green-600 hover:text-green-700 font-medium transition-colors"

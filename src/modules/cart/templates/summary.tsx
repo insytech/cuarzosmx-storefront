@@ -1,5 +1,6 @@
 "use client"
 
+import { useStoreContact } from "@modules/store-info/store-info-context"
 import CartTotals from "@modules/common/components/cart-totals"
 import DiscountCode from "@modules/checkout/components/discount-code"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -25,6 +26,7 @@ function getCheckoutStep(cart: HttpTypes.StoreCart) {
 }
 
 const Summary = ({ cart, promotionState }: SummaryProps) => {
+  const contact = useStoreContact()
   const step = getCheckoutStep(cart)
   const promotion = promotionState?.promotion ?? null
 
@@ -72,7 +74,7 @@ const Summary = ({ cart, promotionState }: SummaryProps) => {
 
       {/* WhatsApp Help */}
       <a
-        href="https://wa.me/524921277919?text=Hola! Tengo una pregunta sobre mi carrito"
+        href={`${contact.mainWhatsapp}?text=Hola! Tengo una pregunta sobre mi carrito`}
         target="_blank"
         rel="noopener noreferrer"
         className="w-full h-12 bg-green-500 hover:bg-green-600 text-white font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2 text-sm"
