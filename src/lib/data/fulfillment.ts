@@ -1,6 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import { withPrice } from "@lib/util/shipping-options"
 import { HttpTypes } from "@medusajs/types"
 import { getAuthHeaders, getCacheOptions } from "./cookies"
 
@@ -28,7 +29,16 @@ export const listCartShippingMethods = async (cartId: string) => {
         cache: "force-cache",
       }
     )
-    .then(({ shipping_options }) => shipping_options)
+    .then(({ shipping_options }) => {
+      const options = withPrice(shipping_options)
+      if (options.length < shipping_options.length) {
+        const hidden = shipping_options.filter((o) => !options.includes(o))
+        console.error(
+          `[shipping] hidden, no price in the admin: ${hidden.map((o) => o.name).join(", ")}`
+        )
+      }
+      return options
+    })
     .catch(() => {
       return null
     })
