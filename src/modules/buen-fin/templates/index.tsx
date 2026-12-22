@@ -36,10 +36,12 @@ interface Step {
 }
 
 /** "Cómo funciona" steps for what the promotion gives (S8). */
-function getSteps(hasPct: boolean, hasFree: boolean): Step[] {
+function getSteps(hasPct: boolean, hasFree: boolean, countKilo: boolean): Step[] {
   const choose: Step = {
     title: "Elige tus cristales",
-    text: "Todos los productos suman para llegar al monto, incluidos los de oferta y por kilo.",
+    text: countKilo
+      ? "Todos los productos suman para llegar al monto, incluidos los de oferta y por kilo."
+      : "Los productos suman para llegar al monto, incluidos los de oferta. Los de por kilo no cuentan.",
   }
   if (!hasFree) {
     return [
@@ -125,7 +127,7 @@ export default function BuenFinTemplate({
   const hasPct = hasPercentageTier(promotion.tiers)
   const hasFree = getFreeShippingTier(promotion.tiers) !== null
   const benefitWord = !hasFree ? "descuento" : hasPct ? "beneficio" : "envío gratis"
-  const steps = getSteps(hasPct, hasFree)
+  const steps = getSteps(hasPct, hasFree, promotion.count_non_discountable)
 
   const palette = getSeasonPalette(promotion.season_color)
   const dates = formatPromotionDateRange(promotion.starts_at, promotion.ends_at)
@@ -354,8 +356,10 @@ export default function BuenFinTemplate({
           {hasPct && (
             <li>
               Los productos con oferta reciben el descuento sobre su precio
-              rebajado. Los productos por kilo suman para el monto pero no
-              reciben descuento.
+              rebajado. Los productos por kilo{" "}
+              {promotion.count_non_discountable
+                ? "suman para el monto pero no reciben descuento."
+                : "no suman para el monto ni reciben descuento."}
             </li>
           )}
           <li>

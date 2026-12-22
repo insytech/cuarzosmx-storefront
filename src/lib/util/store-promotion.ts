@@ -44,6 +44,12 @@ export interface StorePromotion {
   /** null → DEFAULT_PAGE_HEADLINE / getDefaultPageSubtitle(). */
   page_headline: string | null
   page_subtitle: string | null
+  /** Cart texts, shown as written. null → automatic copy. */
+  cart_title: string | null
+  cart_reached_message: string | null
+  cart_note: string | null
+  /** false → non-discountable (by-kilo) products do not add to the amount. */
+  count_non_discountable: boolean
 }
 
 /**
@@ -189,6 +195,11 @@ function parsePromotion(value: unknown): StorePromotion | null {
     season_color: parseSeasonColor(value.season_color),
     page_headline: nonEmpty(value.page_headline),
     page_subtitle: nonEmpty(value.page_subtitle),
+    cart_title: nonEmpty(value.cart_title),
+    cart_reached_message: nonEmpty(value.cart_reached_message),
+    cart_note: nonEmpty(value.cart_note),
+    // Absent on an older backend, which counts every product.
+    count_non_discountable: value.count_non_discountable !== false,
   }
 }
 
@@ -634,14 +645,17 @@ export interface TierDiscountSummary {
 }
 
 /**
- * Σ unit_price × quantity of ALL items (sale and by-kilo items included),
- * before any discount or coupon and without shipping (S4/S5).
+ * Σ unit_price × quantity before any discount or coupon and without shipping
+ * (S4/S5). Every item adds, except non-discountable (by-kilo) ones when the
+ * promotion leaves them out. Same rule as the backend engine.
  */
 export function getEligibleSubtotal(
-  items: PromoLineItemLike[] | null | undefined
+  items: PromoLineItemLike[] | null | undefined,
+  promotion: Pick<StorePromotion, "count_non_discountable">
 ): number {
   if (!items?.length) return 0
   const total = items.reduce((sum, item) => {
+    if (!promotion.count_non_discountable && !isItemDiscountable(item)) return sum
     const unit = toFiniteNumber(item.unit_price) ?? 0
     const qty = toFiniteNumber(item.quantity) ?? 0
     return sum + unit * qty
@@ -748,8 +762,8 @@ export function promotionGivesFreeShipping(
 ): boolean {
   if (!promotion) return false
   return (
-    getCurrentTier(promotion.tiers, getEligibleSubtotal(items))?.free_shipping ===
-    true
+    getCurrentTier(promotion.tiers, getEligibleSubtotal(items, promotion))
+      ?.free_shipping === true
   )
 }
 
@@ -907,6 +921,48 @@ export function formatTierList(tiers: StorePromotionTier[]): string {
   return `${parts.slice(0, -1).join(", ")} y ${parts[parts.length - 1]}`
 }
 
+/** Title of the cart progress box while no tier is reached. */
+export function getCartTitle(promotion: StorePromotion): string {
+  return (
+    promotion.cart_title ??
+    `${promotion.name}: ${formatPromotionBenefits(promotion)}`
+  )
+}
+
+/** Message once the cart has free shipping (progress box and shipping step). */
+export function getCartReachedMessage(promotion: StorePromotion): string {
+  return (
+    promotion.cart_reached_message ??
+    `Tu envío es gratis con ${promotion.name}, en cualquier opción de envío.`
+  )
+}
+
+/**
+ * The message written by the store, only when the current tier gives free shipping.
+ * It wins over the automatic copy of the last tier, percentage tiers included.
+ */
+export function getCustomReachedMessage(
+  promotion: StorePromotion,
+  current: { free_shipping: boolean } | null
+): string | null {
+  return current?.free_shipping ? promotion.cart_reached_message : null
+}
+
+/** Note under the cart buttons. */
+export function getCartNote(promotion: StorePromotion): string {
+  if (promotion.cart_note) return promotion.cart_note
+  const kiloNote = promotion.count_non_discountable
+    ? ""
+    : " Los productos por kilo no cuentan para el monto."
+  if (!hasPercentageTier(promotion.tiers)) {
+    return `El monto para envío gratis se calcula sobre el subtotal de productos, sin envío. Aplica en cualquier opción de envío.${kiloNote}`
+  }
+  // Benefits accumulate (S14): never say "only the highest tier" with free shipping.
+  return getFreeShippingTier(promotion.tiers)
+    ? `La promoción se calcula sobre el subtotal de productos, sin envío. Al llegar a un monto mayor conservas lo que ya tenías: el descuento más alto alcanzado y el envío gratis.${kiloNote}`
+    : `El descuento se calcula sobre el subtotal de productos, sin envío. Solo aplica el rango más alto que alcances.${kiloNote}`
+}
+
 /** Default top-bar copy when the admin left topbar_message empty. */
 export function getDefaultTopbarMessage(promotion: StorePromotion): string {
   const maxPct = getMaxPercentage(promotion.tiers)
@@ -945,38 +1001,19 @@ export function getShippingFaqNote(state: StorePromotionState): string | null {
   const freeTier = promotion ? getFreeShippingTier(promotion.tiers) : null
   if (!promotion || !freeTier) return null
   const range = formatPromotionDateRange(promotion.starts_at, promotion.ends_at)
-  return `${range}, con ${promotion.name}, el envío es gratis en compras desde ${formatTierAmount(freeTier.min_amount)} (subtotal de productos), en cualquier opción de envío.`
+  const base = promotion.count_non_discountable
+    ? "subtotal de productos"
+    : "subtotal de productos, sin contar los de por kilo"
+  return `${range}, con ${promotion.name}, el envío es gratis en compras desde ${formatTierAmount(freeTier.min_amount)} (${base}), en cualquier opción de envío.`
 }
 
-/** Paragraphs of the bulk FAQ answer for the current state (plain text). */
-export function getBulkFaqParagraphs(state: StorePromotionState): string[] {
-  const { bulk, promotion } = state
-
-  if (promotion) {
-    const range = formatPromotionDateRange(promotion.starts_at, promotion.ends_at)
-    const bulkNote = bulk.enabled
-      ? `Durante esas fechas no aplica el descuento de ${bulk.threshold} piezas; regresa el ${formatDayAfter(promotion.ends_at)}.`
-      : "Durante esas fechas no aplica el descuento por mayoreo."
-    // The "by kilo" exclusion is about the percentage; free shipping has none.
-    const kiloNote = hasPercentageTier(promotion.tiers)
-      ? " No aplica a productos por kilo."
-      : ""
-    return [
-      `${range} tenemos ${promotion.name}: ${formatTierList(promotion.tiers)} en tu compra.`,
-      `${bulkNote}${kiloNote}`,
-    ]
-  }
-
-  if (bulk.enabled) {
-    return [
-      `Por mayoreo manejamos un descuento de ${bulk.percentage}% a partir de ${bulk.threshold} piezas. Pueden ser de productos diferentes.`,
-      "El descuento no aplica a productos por kilo ni a productos que ya cuenten con un descuento o promoción activa.",
-      `El descuento para los pedidos realizados por la página web entrará automáticamente cuando seleccione ${bulk.threshold} piezas o más. En el carrito podrá ver a qué productos se les aplicó el descuento.`,
-    ]
-  }
-
-  return [
-    "Por el momento no tenemos un descuento automático por mayoreo en la tienda en línea.",
-    "Escríbenos por WhatsApp y con gusto te ayudamos con tu pedido de mayoreo.",
-  ]
-}
+/**
+ * Bulk FAQ answer, exact text requested by the store. Bulk orders are handled
+ * by WhatsApp, so it does not depend on the promotion or bulk discount state.
+ */
+export const BULK_FAQ_PARAGRAPHS = [
+  "Por mayoreo manejamos un descuento de 20% a partir de 12 piezas.",
+  "Pueden ser del mismo producto o productos diferentes.",
+  "Salvo algunas piezas seleccionadas.",
+  "El descuento solo es válido para pedidos por WhatsApp y no aplica envío gratis.",
+]

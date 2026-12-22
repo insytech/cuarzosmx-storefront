@@ -124,8 +124,6 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
             <p><strong>Nombre:</strong> Mario Alberto Trujillo Dueñas</p>
             <p><strong>CLABE:</strong> 002930701038297964</p>
             <p><strong>Cuenta:</strong> 70103829796</p>
-            <p><strong>Número de Tarjeta:</strong> 5206 9877 3441 6596</p>
-
           </div>
           <div className="mt-3 pt-3 border-t border-blue-200">
             <Text className="text-sm font-semibold text-blue-800 mb-2">

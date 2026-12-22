@@ -50,6 +50,40 @@ export async function retrieveCart(cartId?: string) {
     .catch(() => null)
 }
 
+/**
+ * The cart to SHOW: `null` when the cookie points to a cart that already became an
+ * order (odd/tasks/completed-cart-guard.md, S2).
+ *
+ * Order #257: the webhook completed the cart, the cookie kept pointing to it, and
+ * the cart page listed the paid products as if nothing had been bought; the shopper
+ * deleted them one by one. Only for display: the checkout page and the completion
+ * path keep `retrieveCart`, they need the completed cart to reach the order. The
+ * cookie cannot be cleared here (server component render); the mutations below
+ * clear it when the backend refuses the change.
+ */
+export async function retrieveActiveCart() {
+  const cart = await retrieveCart()
+  return (cart as { completed_at?: string | null } | null)?.completed_at ? null : cart
+}
+
+/** Shown when a change is refused because the cart was already paid. */
+const CART_ALREADY_PAID_MESSAGE = "Este carrito ya fue pagado. Tu pedido ya está registrado."
+
+/**
+ * The backend refuses changes to a completed cart with "Cart <id> is already
+ * completed." (Medusa's own guard and `reject-completed-cart-changes.ts`).
+ */
+function isCompletedCartError(error: unknown): boolean {
+  return /already completed/i.test(String((error as { message?: string })?.message ?? ""))
+}
+
+/** Drops the paid cart from the cookie and the cache so the next render starts clean. */
+async function forgetCompletedCart() {
+  await removeCartId()
+  const cartCacheTag = await getCacheTag("carts")
+  revalidateTag(cartCacheTag)
+}
+
 export async function getOrSetCart(countryCode: string) {
   const region = await getRegion(countryCode)
 
@@ -125,7 +159,13 @@ export async function updateCart(data: HttpTypes.StoreUpdateCart) {
 
       return cart
     })
-    .catch(medusaError)
+    .catch(async (error) => {
+      if (isCompletedCartError(error)) {
+        await forgetCompletedCart()
+        throw new Error(CART_ALREADY_PAID_MESSAGE)
+      }
+      return medusaError(error)
+    })
 }
 
 /** Proveedor de transferencia bancaria (mismo criterio que `isManual` en lib/constants). */
@@ -384,7 +424,13 @@ export async function updateLineItem({
       const fulfillmentCacheTag = await getCacheTag("fulfillment")
       revalidateTag(fulfillmentCacheTag)
     })
-    .catch(medusaError)
+    .catch(async (error) => {
+      // The cart was already paid: forget it and let the page show an empty cart.
+      if (isCompletedCartError(error)) {
+        return forgetCompletedCart()
+      }
+      return medusaError(error)
+    })
 }
 
 export async function deleteLineItem(lineId: string) {
@@ -411,7 +457,13 @@ export async function deleteLineItem(lineId: string) {
       const fulfillmentCacheTag = await getCacheTag("fulfillment")
       revalidateTag(fulfillmentCacheTag)
     })
-    .catch(medusaError)
+    .catch(async (error) => {
+      // The cart was already paid: forget it and let the page show an empty cart.
+      if (isCompletedCartError(error)) {
+        return forgetCompletedCart()
+      }
+      return medusaError(error)
+    })
 }
 
 export async function setShippingMethod({
@@ -472,7 +524,13 @@ export async function applyPromotions(codes: string[]) {
       const fulfillmentCacheTag = await getCacheTag("fulfillment")
       revalidateTag(fulfillmentCacheTag)
     })
-    .catch(medusaError)
+    .catch(async (error) => {
+      if (isCompletedCartError(error)) {
+        await forgetCompletedCart()
+        throw new Error(CART_ALREADY_PAID_MESSAGE)
+      }
+      return medusaError(error)
+    })
 }
 
 export async function applyGiftCard(code: string) {
@@ -636,7 +694,14 @@ export async function updateRegion(countryCode: string, currentPath: string) {
   }
 
   if (cartId) {
-    await updateCart({ region_id: region.id })
+    try {
+      await updateCart({ region_id: region.id })
+    } catch (error) {
+      // A paid cart was already forgotten by `updateCart`; the region still changes.
+      if ((error as Error)?.message !== CART_ALREADY_PAID_MESSAGE) {
+        throw error
+      }
+    }
     const cartCacheTag = await getCacheTag("carts")
     revalidateTag(cartCacheTag)
   }
