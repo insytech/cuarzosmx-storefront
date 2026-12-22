@@ -1,6 +1,8 @@
 import { Button, Heading } from "@medusajs/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { fetchBannerSections } from "@util/banner-api"
+import { getHomeSeo } from "@lib/data/home-seo"
+import HomeText from "@modules/home/components/home-text"
 
 // Default intentions - Paz removed per user request
 const defaultIntenciones = [
@@ -55,8 +57,8 @@ interface LifestyleContent {
     background_image_url?: string
 }
 
-export default async function LifestyleBlock() {
-    const data = await fetchBannerSections()
+export default async function LifestyleBlock({ countryCode }: { countryCode: string }) {
+    const [data, seo] = await Promise.all([fetchBannerSections(), getHomeSeo()])
     const intentionBanners: IntentionBanner[] = data.intentions || []
     const lifestyleContent: LifestyleContent | null = data.lifestyle || null
 
@@ -83,7 +85,7 @@ export default async function LifestyleBlock() {
                 <div className="relative h-[400px] md:h-[500px] overflow-hidden bg-black">
                     <img
                         src={backgroundImage}
-                        alt="Estilo de vida con cuarzos"
+                        alt={seo.image_alts.lifestyle || "Estilo de vida con cuarzos"}
                         width={800}
                         height={500}
                         className="w-full h-full object-cover opacity-30"
@@ -124,9 +126,9 @@ export default async function LifestyleBlock() {
                         <div className="flex justify-center mb-4">
                             <div className="h-1 w-16 bg-main-color rounded-full" />
                         </div>
-                        <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+                        <HomeText html={seo.texts.intentions_intro} countryCode={countryCode} className="text-gray-600 text-lg max-w-2xl mx-auto">
                             Elige el propósito que resuena con tu alma y descubre los cuarzos perfectos para ti
-                        </p>
+                        </HomeText>
                     </div>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
                         {intenciones.map((intencion) => (
@@ -137,7 +139,7 @@ export default async function LifestyleBlock() {
                             >
                                 <img
                                     src={intencion.imagen}
-                                    alt={intencion.nombre}
+                                    alt={seo.image_alts[`intention_${intencion.handle}`] || intencion.nombre}
                                     width={400}
                                     height={400}
                                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"

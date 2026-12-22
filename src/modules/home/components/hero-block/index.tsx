@@ -1,8 +1,10 @@
 import { Banner, BannerResponse } from "../../../../types/global"
 import { fetchBanners } from "@util/banner-api"
 import BannerLink from "./banner-link"
+import { getHomeSeo } from "@lib/data/home-seo"
 
 export default async function HeroBlock() {
+    const { image_alts: alts } = await getHomeSeo()
     let banners: Banner[] = []
 
     try {
@@ -52,7 +54,7 @@ export default async function HeroBlock() {
                 >
                     <img
                         src={mainBanner?.image_url || "/promo/promo-1.webp"}
-                        alt={mainBanner?.title || "Promo 1"}
+                        alt={alts.hero_main || mainBanner?.title || "Promo 1"}
                         width={800}
                         height={800}
                         fetchPriority="high"
@@ -66,7 +68,7 @@ export default async function HeroBlock() {
                         <BannerLink href={topLeftBanner.link_url || '/store'} className="w-full h-full block">
                             <img
                                 src={topLeftBanner.image_url}
-                                alt={topLeftBanner.title}
+                                alt={alts.hero_top_left || topLeftBanner.title}
                                 width={400}
                                 height={400}
                                 loading="lazy"
@@ -81,7 +83,7 @@ export default async function HeroBlock() {
                     ) : (
                         <img
                             src="/promo/promo-2.webp"
-                            alt="Superior Izquierda"
+                            alt={alts.hero_top_left || "Superior Izquierda"}
                             width={400}
                             height={400}
                             loading="lazy"
@@ -96,7 +98,7 @@ export default async function HeroBlock() {
                         <BannerLink href={topRightBanner.link_url || '/store'} className="w-full h-full block">
                             <img
                                 src={topRightBanner.image_url}
-                                alt={topRightBanner.title}
+                                alt={alts.hero_top_right || topRightBanner.title}
                                 width={400}
                                 height={400}
                                 loading="lazy"
@@ -111,7 +113,7 @@ export default async function HeroBlock() {
                     ) : (
                         <img
                             src="/promo/promo-4.webp"
-                            alt="Superior Derecha"
+                            alt={alts.hero_top_right || "Superior Derecha"}
                             width={400}
                             height={400}
                             loading="lazy"
@@ -126,7 +128,7 @@ export default async function HeroBlock() {
                         <BannerLink href={bottomLeftBanner.link_url || '/store'} className="w-full h-full block">
                             <img
                                 src={bottomLeftBanner.image_url}
-                                alt={bottomLeftBanner.title}
+                                alt={alts.hero_bottom_left || bottomLeftBanner.title}
                                 width={400}
                                 height={400}
                                 loading="lazy"
@@ -141,7 +143,7 @@ export default async function HeroBlock() {
                     ) : (
                         <img
                             src="/promo/promo-6.webp"
-                            alt="Inferior Izquierda"
+                            alt={alts.hero_bottom_left || "Inferior Izquierda"}
                             width={400}
                             height={400}
                             loading="lazy"
@@ -156,7 +158,7 @@ export default async function HeroBlock() {
                         <BannerLink href={bottomRightBanner.link_url || '/store'} className="w-full h-full block">
                             <img
                                 src={bottomRightBanner.image_url}
-                                alt={bottomRightBanner.title}
+                                alt={alts.hero_bottom_right || bottomRightBanner.title}
                                 width={400}
                                 height={400}
                                 loading="lazy"
@@ -171,7 +173,7 @@ export default async function HeroBlock() {
                     ) : (
                         <img
                             src="/promo/promo-5.webp"
-                            alt="Inferior Derecha"
+                            alt={alts.hero_bottom_right || "Inferior Derecha"}
                             width={400}
                             height={400}
                             loading="lazy"

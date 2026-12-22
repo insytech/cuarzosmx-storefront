@@ -1,4 +1,5 @@
 import { CATEGORIES_CACHE_TAG } from "@lib/data/categories"
+import { HOME_SEO_CACHE_TAG } from "@lib/data/home-seo"
 import { BLOG_CACHE_TAG, blogPostCacheTag } from "@lib/util/blog-api"
 import { revalidatePath, revalidateTag } from "next/cache"
 import { NextRequest, NextResponse } from "next/server"
@@ -15,15 +16,17 @@ import { NextRequest, NextResponse } from "next/server"
  *   and `/<country>/blog/<slug>` path, then the global `blog` tag and the
  *   `/<country>/blog` list. An empty array is valid and clears only the global
  *   tag and the list. Entries that are not non-empty strings are skipped.
+ * - `{ secret, home: true }` — home SEO content. Clears the `home-seo` tag and the home.
  * The keys may be sent together.
  */
 export async function POST(request: NextRequest) {
   const body = await request.json()
-  const { secret, handles, categories, blog } = body as {
+  const { secret, handles, categories, blog, home } = body as {
     secret?: string
     handles?: string[]
     categories?: string[]
     blog?: string[]
+    home?: boolean
   }
 
   if (!secret || secret !== process.env.REVALIDATE_SECRET) {
@@ -36,6 +39,7 @@ export async function POST(request: NextRequest) {
   if (
     !hasCategories &&
     !hasBlog &&
+    home !== true &&
     (!handles || !Array.isArray(handles) || handles.length === 0)
   ) {
     return NextResponse.json(
@@ -101,6 +105,14 @@ export async function POST(request: NextRequest) {
     const listPath = `/${countryCode}/blog`
     revalidatePath(listPath)
     revalidated.push(listPath)
+  }
+
+  if (home === true) {
+    revalidateTag(HOME_SEO_CACHE_TAG)
+    revalidatedTags.push(HOME_SEO_CACHE_TAG)
+    const homePath = `/${countryCode}`
+    revalidatePath(homePath)
+    revalidated.push(homePath)
   }
 
   return NextResponse.json({

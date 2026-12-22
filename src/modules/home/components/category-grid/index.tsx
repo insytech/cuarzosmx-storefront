@@ -1,6 +1,8 @@
 import { Heading } from "@medusajs/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { fetchBannerSections } from "@util/banner-api"
+import { getHomeSeo } from "@lib/data/home-seo"
+import HomeText from "@modules/home/components/home-text"
 
 // Default categories with fallback images - NOW INCLUDES JOYERÍA
 const defaultCategorias = [
@@ -49,8 +51,8 @@ interface CategoryBanner {
     link: string
 }
 
-export default async function CategoryGrid() {
-    const data = await fetchBannerSections()
+export default async function CategoryGrid({ countryCode }: { countryCode: string }) {
+    const [data, seo] = await Promise.all([fetchBannerSections(), getHomeSeo()])
     const categoryBanners: CategoryBanner[] = data.categories || []
 
     // Merge API data with defaults
@@ -77,9 +79,9 @@ export default async function CategoryGrid() {
                     <div className="flex justify-center mb-4">
                         <div className="h-1 w-16 bg-main-color rounded-full" />
                     </div>
-                    <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+                    <HomeText html={seo.texts.categories_intro} countryCode={countryCode} className="text-gray-600 text-lg max-w-2xl mx-auto">
                         Descubre la variedad de cuarzos y productos espirituales que tenemos para ti
-                    </p>
+                    </HomeText>
                 </div>
                 {/* Mobile: 3 columns first row, 2 centered second row. Desktop: 5 columns */}
                 {/* Use 6-column grid on mobile so we can center last 2 items */}
@@ -97,7 +99,7 @@ export default async function CategoryGrid() {
                         >
                             <img
                                 src={categoria.imagen}
-                                alt={categoria.nombre}
+                                alt={seo.image_alts[`category_${categoria.handle}`] || categoria.nombre}
                                 width={300}
                                 height={400}
                                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
