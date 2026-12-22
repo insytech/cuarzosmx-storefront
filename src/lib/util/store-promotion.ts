@@ -937,6 +937,17 @@ export function getCartReachedMessage(promotion: StorePromotion): string {
   )
 }
 
+/**
+ * The message written by the store, only when the current tier gives free shipping.
+ * It wins over the automatic copy of the last tier, percentage tiers included.
+ */
+export function getCustomReachedMessage(
+  promotion: StorePromotion,
+  current: { free_shipping: boolean } | null
+): string | null {
+  return current?.free_shipping ? promotion.cart_reached_message : null
+}
+
 /** Note under the cart buttons. */
 export function getCartNote(promotion: StorePromotion): string {
   if (promotion.cart_note) return promotion.cart_note

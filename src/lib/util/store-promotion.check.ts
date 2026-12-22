@@ -3,6 +3,7 @@ import {
   getCartNote,
   getCartReachedMessage,
   getCartTitle,
+  getCustomReachedMessage,
   getEligibleSubtotal,
   getShippingFaqNote,
   parseStorePromotionState,
@@ -92,6 +93,14 @@ t("the automatic texts say by-kilo products do not count when they are left out"
   assert.ok(getCartNote(promo(out)).endsWith(" Los productos por kilo no cuentan para el monto."))
   assert.ok(getShippingFaqNote(state(out))?.includes("(subtotal de productos, sin contar los de por kilo)"))
   assert.ok(getShippingFaqNote(state())?.includes("(subtotal de productos)"))
+})
+
+t("the own reached message shows only with free shipping, percentage tiers included", () => {
+  const p = promo({ cart_reached_message: "Listo\nEnvío gratis" })
+  assert.equal(getCustomReachedMessage(p, { free_shipping: true }), "Listo\nEnvío gratis")
+  assert.equal(getCustomReachedMessage(p, { free_shipping: false }), null)
+  assert.equal(getCustomReachedMessage(p, null), null)
+  assert.equal(getCustomReachedMessage(promo(), { free_shipping: true }), null)
 })
 
 console.log(`${passed} passed`)

@@ -444,7 +444,7 @@ const Shipping: React.FC<ShippingProps> = ({
                   </RadioGroup>
                   {promoFreeShipping && promotion && (
                     <p
-                      className="text-sm text-green-700 font-medium"
+                      className="text-sm text-green-700 font-medium whitespace-pre-line"
                       data-testid="delivery-promo-free-shipping"
                     >
                       {getCartReachedMessage(promotion)}
