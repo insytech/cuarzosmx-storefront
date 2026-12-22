@@ -1,5 +1,5 @@
 import { Metadata } from "next"
-import { buildOpenGraph } from "@lib/util/seo"
+import { buildOpenGraph, pageTitle } from "@lib/util/seo"
 import { Suspense } from "react"
 
 import HeroBlock from "@modules/home/components/hero-block"
@@ -11,22 +11,31 @@ import LifestyleBlock from "@modules/home/components/lifestyle-block"
 import CategoryGrid from "@modules/home/components/category-grid"
 import SeasonBand from "@modules/home/components/season-band"
 import { getActiveStorePromotion } from "@lib/data/store-promotions"
+import { getHomeSeo } from "@lib/data/home-seo"
 import { getRegion } from "@lib/data/regions"
 import { getTrendingProducts } from "@lib/data/home-products"
 
 // ISR: Revalidate every hour to reduce function invocations
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: "Inicio | Cristales, Cuarzos y Joyería Artesanal en México",
-  description:
-    "Explora nuestra colección de cristales, cuarzos y joyería artesanal. Amatistas, cuarzo rosa, obsidiana y más. Envíos a todo México con garantía de calidad.",
-  openGraph: buildOpenGraph({
-    title: "CuarzosMX - Cristales, Cuarzos y Joyería Artesanal",
-    description:
-      "Explora nuestra colección de cristales, cuarzos y joyería artesanal. Piezas únicas con envíos a todo México.",
-    path: "/",
-  }),
+const DEFAULT_TITLE = "Inicio | Cristales, Cuarzos y Joyería Artesanal en México"
+const DEFAULT_DESCRIPTION =
+  "Explora nuestra colección de cristales, cuarzos y joyería artesanal. Amatistas, cuarzo rosa, obsidiana y más. Envíos a todo México con garantía de calidad."
+
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getHomeSeo()
+  return {
+    title: pageTitle(seo.meta_title, DEFAULT_TITLE),
+    description: seo.meta_description ?? DEFAULT_DESCRIPTION,
+    openGraph: buildOpenGraph({
+      title:
+        seo.meta_title ?? "CuarzosMX - Cristales, Cuarzos y Joyería Artesanal",
+      description:
+        seo.meta_description ??
+        "Explora nuestra colección de cristales, cuarzos y joyería artesanal. Piezas únicas con envíos a todo México.",
+      path: "/",
+    }),
+  }
 }
 
 export default async function Home(props: {
@@ -36,10 +45,11 @@ export default async function Home(props: {
 
   const { countryCode } = params
 
-  const [region, trendingSection, promotionState] = await Promise.all([
+  const [region, trendingSection, promotionState, homeSeo] = await Promise.all([
     getRegion(countryCode),
     getTrendingProducts(countryCode, 4),
     getActiveStorePromotion(),
+    getHomeSeo(),
   ])
 
   if (!region) {
@@ -68,20 +78,27 @@ export default async function Home(props: {
         <HeroBlock />
       </Suspense>
 
+      {/* Título principal: solo si se escribió en "SEO del Inicio" */}
+      {homeSeo.h1 && (
+        <h1 className="font-serenity text-center text-3xl md:text-4xl lg:text-5xl font-bold text-gray-800 px-4 pt-10 [text-wrap:balance]">
+          {homeSeo.h1}
+        </h1>
+      )}
+
       {/* 2. Banner de Características */}
       <FeaturesBanner />
 
       {/* 3. Explora Nuestras Categorías */}
-      <CategoryGrid />
+      <CategoryGrid countryCode={countryCode} />
 
       {/* 4. Encuentra tu Intención */}
-      <LifestyleBlock />
+      <LifestyleBlock countryCode={countryCode} />
 
       {/* 6. Cuarzos Según tu Signo */}
       <InterstitialBanner />
 
       {/* 7. Bloque Editorial */}
-      <EditorialBlock />
+      <EditorialBlock countryCode={countryCode} />
 
       {/* 8. En Tendencia */}
       <ProductCarousel

@@ -1,4 +1,5 @@
 import { fetchBannerSections } from "@util/banner-api"
+import { getHomeSeo } from "@lib/data/home-seo"
 
 // Default zodiac signs
 const defaultSignos = [
@@ -23,7 +24,7 @@ interface ZodiacBanner {
 }
 
 export default async function InterstitialBanner() {
-    const data = await fetchBannerSections()
+    const [data, seo] = await Promise.all([fetchBannerSections(), getHomeSeo()])
     const zodiacBanners: ZodiacBanner[] = data.zodiac || []
 
     // Merge API data with defaults
@@ -52,7 +53,7 @@ export default async function InterstitialBanner() {
                         >
                             <img
                                 src={signo.img}
-                                alt={signo.nombre}
+                                alt={seo.image_alts[`zodiac_${signo.handle}`] || signo.nombre}
                                 width={128}
                                 height={128}
                                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"

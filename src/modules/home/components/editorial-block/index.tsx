@@ -1,5 +1,7 @@
 import { Heading } from "@medusajs/ui"
 import { fetchBannerSections } from "@util/banner-api"
+import { getHomeSeo } from "@lib/data/home-seo"
+import HomeText from "@modules/home/components/home-text"
 
 // Default editorial images with fallback
 const defaultEditorialImages = {
@@ -14,8 +16,8 @@ interface EditorialBanner {
     alt_text?: string
 }
 
-export default async function EditorialBlock() {
-    const data = await fetchBannerSections()
+export default async function EditorialBlock({ countryCode }: { countryCode: string }) {
+    const [data, seo] = await Promise.all([fetchBannerSections(), getHomeSeo()])
     const editorialBanners: EditorialBanner[] = data.editorial || []
 
     // Get images from API or use defaults
@@ -27,9 +29,9 @@ export default async function EditorialBlock() {
     const small1Image = small1Banner?.image_url || defaultEditorialImages.small_1
     const small2Image = small2Banner?.image_url || defaultEditorialImages.small_2
 
-    const mainAlt = mainBanner?.alt_text || "Cuarzo principal"
-    const small1Alt = small1Banner?.alt_text || "Cuarzo verde"
-    const small2Alt = small2Banner?.alt_text || "Cuarzo negro"
+    const mainAlt = seo.image_alts.editorial_main || mainBanner?.alt_text || "Cuarzo principal"
+    const small1Alt = seo.image_alts.editorial_small_1 || small1Banner?.alt_text || "Cuarzo verde"
+    const small2Alt = seo.image_alts.editorial_small_2 || small2Banner?.alt_text || "Cuarzo negro"
 
     return (
         <section className="w-full py-16 bg-white relative overflow-hidden">
@@ -67,15 +69,15 @@ export default async function EditorialBlock() {
                         >
                             ENERGÍA DE LOS<br />CUARZOS
                         </Heading>
-                        <p className="text-lg text-gray-700 leading-relaxed font-normal">
+                        <HomeText html={seo.texts.editorial_1} countryCode={countryCode} className="text-lg text-gray-700 leading-relaxed font-normal">
                             Debido a las propiedades físicas y químicas, creemos que los <b className="font-bold text-gray-800">minerales son capaces de absorber diferentes energías y vibraciones</b>, además, tienen propiedades como sanación, protección.
-                        </p>
-                        <p className="text-lg text-gray-700 leading-relaxed font-normal">
+                        </HomeText>
+                        <HomeText html={seo.texts.editorial_2} countryCode={countryCode} className="text-lg text-gray-700 leading-relaxed font-normal">
                             Cuentan con la <b className="font-bold text-gray-800">habilidad de controlar energías</b>. Antiguas civilizaciones lo usaban en joyería y amuletos para la sanación física y mental, así como para alejar las energías negativas.
-                        </p>
-                        <p className="text-lg text-gray-700 leading-relaxed font-normal">
+                        </HomeText>
+                        <HomeText html={seo.texts.editorial_3} countryCode={countryCode} className="text-lg text-gray-700 leading-relaxed font-normal">
                             El significado y las propiedades energéticas de nuestros <b className="font-bold text-gray-800">cuarzos varían</b> según sus <b className="font-bold text-gray-800">colores, por lo que te explicaremos algunos</b>.
-                        </p>
+                        </HomeText>
                         <ul className="text-lg text-gray-700 leading-relaxed list-disc pl-6 font-normal">
                             <li><span className="text-sky-700 font-semibold">Blanco</span> / <span className="text-sky-700">Paz</span>, purificación y serenidad.</li>
                             <li><span className="text-pink-600 font-semibold">Rosa</span> / Amor, buenos sentimientos y equilibrio emocional.</li>
