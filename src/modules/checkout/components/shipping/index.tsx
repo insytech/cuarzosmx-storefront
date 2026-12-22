@@ -7,6 +7,7 @@ import { convertToLocale } from "@lib/util/money"
 import {
   getShippingPromoDiscount,
   promotionGivesFreeShipping,
+  getCartReachedMessage,
 } from "@lib/util/store-promotion"
 import { useActiveStorePromotion } from "@lib/util/store-promotion-client"
 import { CheckCircleSolid, Loader } from "@medusajs/icons"
@@ -443,11 +444,10 @@ const Shipping: React.FC<ShippingProps> = ({
                   </RadioGroup>
                   {promoFreeShipping && promotion && (
                     <p
-                      className="text-sm text-green-700 font-medium"
+                      className="text-sm text-green-700 font-medium whitespace-pre-line"
                       data-testid="delivery-promo-free-shipping"
                     >
-                      Tu envío es gratis con {promotion.name}, en cualquier
-                      opción de envío.
+                      {getCartReachedMessage(promotion)}
                     </p>
                   )}
                 </div>

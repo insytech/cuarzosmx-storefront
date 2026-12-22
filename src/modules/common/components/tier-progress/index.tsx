@@ -1,6 +1,5 @@
 import { convertToLocale } from "@lib/util/money"
 import {
-  formatPromotionBenefits,
   formatTierAmount,
   formatTierBenefit,
   formatTierBenefitShort,
@@ -8,6 +7,9 @@ import {
   accumulateTiers,
   getAmountMissing,
   getCurrentTier,
+  getCartReachedMessage,
+  getCustomReachedMessage,
+  getCartTitle,
   getEligibleSubtotal,
   getMaxPercentage,
   getNextTier,
@@ -41,10 +43,11 @@ const TierProgress = ({
   variant = "card",
 }: TierProgressProps) => {
   const { tiers, name } = promotion
-  const subtotal = getEligibleSubtotal(items)
+  const subtotal = getEligibleSubtotal(items, promotion)
   const current = getCurrentTier(tiers, subtotal)
   const next = getNextTier(tiers, subtotal)
   const missing = getAmountMissing(tiers, subtotal)
+  const customReached = getCustomReachedMessage(promotion, current)
   const maxPct = getMaxPercentage(tiers)
   // Promotions without any percentage (free shipping only) talk about the
   // benefit, not about a "descuento".
@@ -74,7 +77,7 @@ const TierProgress = ({
         aria-live="polite"
         data-testid="tier-progress-compact"
       >
-        <p className="mb-2 text-[13px] text-black">
+        <p className="mb-2 text-[13px] text-black whitespace-pre-line">
           {current && next && (
             <>
               Ya tienes{" "}
@@ -91,7 +94,9 @@ const TierProgress = ({
             </>
           )}
           {current && !next && (
-            tierHasPercentage(current) ? (
+            customReached ? (
+              customReached
+            ) : tierHasPercentage(current) ? (
               <>
                 ¡Tienes el descuento máximo:{" "}
                 <b className="text-main-color-dark">
@@ -165,7 +170,7 @@ const TierProgress = ({
           ? "¡Tienes el descuento máximo y envío gratis!"
           : "¡Tienes el descuento máximo!"
         : "¡Tienes envío gratis!"
-    : `${name}: ${formatPromotionBenefits(promotion)}`
+    : getCartTitle(promotion)
   const badge = current
     ? currentHasPct
       ? `−${current.percentage}%${current.free_shipping ? " + envío gratis" : ""}`
@@ -184,7 +189,7 @@ const TierProgress = ({
           {badge}
         </span>
       </div>
-      <p className="mt-1.5 mb-3.5 text-[13px] text-grey-70">
+      <p className="mt-1.5 mb-3.5 text-[13px] text-grey-70 whitespace-pre-line">
         {next ? (
           <>
             Agrega <b>{money(missing)}</b> más y obtén <b>{nextGain}</b>
@@ -192,14 +197,14 @@ const TierProgress = ({
               ? " en cualquier opción de envío."
               : " en toda tu compra."}
           </>
-        ) : currentHasPct ? (
+        ) : currentHasPct && !customReached ? (
           <>
             Tu compra tiene {current?.percentage ?? maxPct}%
             {current?.free_shipping ? " y envío gratis" : ""}, el descuento
             más alto de {name}.
           </>
         ) : (
-          <>Tu envío es gratis con {name}, en cualquier opción de envío.</>
+          getCartReachedMessage(promotion)
         )}
       </p>
       <div
